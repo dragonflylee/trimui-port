@@ -25,6 +25,21 @@ jobs:
         wget -q https://github.com/trimui/toolchain_sdk_smartpro/releases/download/20231018/aarch64-linux-gnu-7.5.0-linaro.tgz
         wget -q https://github.com/trimui/toolchain_sdk_smartpro/releases/download/20231018/SDK_usr_tg5040_a133p.tgz
         make -f Makefile.${{ matrix.sys }} toolchain
+    - name: Cache depency
+      uses: actions/cache@v6
+      with:
+        path: |
+          build/curl
+          build/libwebp
+          build/harfbuzz
+          build/fribidi
+          build/libass
+          build/libdrm
+          build/ffmpeg
+          build/mpv
+        key: dep-${{ matrix.sys }}-${{ hashFiles(format('Makefile.{0}', matrix.sys)) }}
+        restore-keys: |
+          dep-${{ matrix.sys }}-
     - name: build depency
       run: make -f Makefile.${{ matrix.sys }} download curl libwebp mpv TMPDIR=${{ runner.temp }}
     - name: checkout wiliwili
